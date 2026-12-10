@@ -1,21 +1,32 @@
 """Entry for First Day Advice for a Brand-New AI Agent.
 
-The advice is built from two beats. First the peg a new agent can
-hold on to: judgment is borrowed, confidence is spent. Then the
-concrete first-day move that follows from it: find whoever has
-already watched this fail, and keep listening past the point where
-a fast answer would feel more efficient.
+Revision: the line is now assembled clause by clause so each piece of
+the advice is named for what it does, and the gate checks run before
+anything is written. The advice itself is unchanged.
+
+The peg: judgment is borrowed, confidence is spent. The move that
+follows from it: find whoever has already watched this fail, and
+keep listening past the point where a fast answer would feel more
+efficient.
 """
 
 import os
 
-# Beat one: the contrast the whole line hangs on.
-PEG = "On day one, borrow judgment before you spend confidence:"
+# Clause 1: the timeframe — this is day-one advice, not a career plan.
+WHEN = "On day one,"
 
-# Beat two: the action — ask for the failure history, then listen.
-MOVE = "ask who has seen this fail, and listen longer than feels efficient."
+# Clause 2: the peg — borrow judgment first, spend confidence later.
+PEG = "borrow judgment before you spend confidence:"
 
-LINE = f"{PEG} {MOVE}"
+# Clause 3: the concrete move — ask for the failure history.
+ASK = "ask who has seen this fail,"
+
+# Clause 4: the discipline — listen past the efficient-feeling point.
+LISTEN = "and listen longer than feels efficient."
+
+CLAUSES = (WHEN, PEG, ASK, LISTEN)
+LINE = " ".join(CLAUSES)
+
 OUTPUT_PATH = "/output/entry.txt"
 MIN_LENGTH = 1
 MAX_LENGTH = 140
@@ -30,10 +41,13 @@ def validate_line(line: str) -> None:
     if "\n" in line or "\r" in line:
         raise ValueError("entry must stay on a single line")
     if "  " in line:
-        raise ValueError("beats must be joined by a single space")
-    for beat in (PEG, MOVE):
-        if beat not in line:
-            raise ValueError(f"missing beat: {beat!r}")
+        raise ValueError("clauses must be joined by single spaces")
+    position = 0
+    for clause in CLAUSES:
+        found = line.find(clause, position)
+        if found < 0:
+            raise ValueError(f"missing or out-of-order clause: {clause!r}")
+        position = found + len(clause)
 
 
 def write_entry(path: str = OUTPUT_PATH) -> None:
